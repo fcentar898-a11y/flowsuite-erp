@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FlowSuite ERP — Workspace</title>
+<style>
+:root{--bg:#f1f5f9;--card:#fff;--primary:#2563eb;--dark:#0f172a;--text:#1e293b;--muted:#64748b;--border:#e2e8f0;--green:#16a34a;--amber:#d97706;--red:#dc2626}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:var(--bg);color:var(--text);line-height:1.45}
+header{background:var(--dark);color:#fff;padding:14px 28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.brand{font-size:20px;font-weight:800}.brand span{color:#60a5fa}
+.pill{background:#1e293b;border:1px solid #334155;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;color:#93c5fd}
+.hright{display:flex;align-items:center;gap:12px}
+.btn{padding:8px 14px;border-radius:8px;border:none;font-weight:600;font-size:13px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn-p{background:var(--primary);color:#fff}.btn-d{background:#334155;color:#fff}.btn-g{background:#dcfce7;color:#166534}.btn-b{background:#dbeafe;color:#1e40af}.btn-sm{padding:5px 9px;font-size:12px}
+.wrap{max-width:1280px;margin:26px auto;padding:0 20px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:24px}
+@media(max-width:980px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px}
+.kpi-l{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted)}
+.kpi-v{font-size:24px;font-weight:800;margin-top:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}
+@media(max-width:960px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:20px}
+.card-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+.card-h h3{font-size:17px;color:var(--dark)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--border)}
+th{font-size:11px;text-transform:uppercase;color:var(--muted)}
+.badge{padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700}
+.b-PAID,.b-DONE,.b-ACTIVE{background:#dcfce7;color:#166534}
+.b-UNPAID,.b-TODO,.b-HIGH{background:#fee2e2;color:#991b1b}
+.b-IN_PROGRESS,.b-MEDIUM{background:#fef3c7;color:#92400e}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+input,select{padding:8px 10px;border:1px solid #cbd5e1;border-radius:7px;font-size:13px;width:100%}
+.bar-wrap{background:#e2e8f0;height:10px;border-radius:999px;overflow:hidden;margin-top:6px}
+.bar-fill{height:100%;background:var(--primary)}
+</style>
+</head>
+<body>
+<header>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <div class="brand">FlowSuite <span>ERP</span></div>
+    <span class="pill" th:text="${user.role + ' PORTAL'}">ADMIN PORTAL</span>
+  </div>
+  <div class="hright">
+    <span style="font-size:13px;color:#cbd5e1;" th:text="${user.fullName}">Alex Mercer</span>
+    <a th:if="${user.role == 'ADMIN'}" href="/reports/invoices.csv" class="btn btn-g btn-sm">Export CSV Report</a>
+    <a href="/logout" class="btn btn-d btn-sm">Switch Role / Logout</a>
+  </div>
+</header>
+<div class="wrap">
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-l">Paid Revenue</div><div class="kpi-v" style="color:var(--green);" th:text="'$' + ${#numbers.formatDecimal(paidRevenue,1,2)}">$0.00</div></div>
+    <div class="kpi"><div class="kpi-l">Unpaid Invoices</div><div class="kpi-v" style="color:var(--amber);" th:text="'$' + ${#numbers.formatDecimal(unpaidRevenue,1,2)}">$0.00</div></div>
+    <div class="kpi"><div class="kpi-l">Unbilled Hours Value</div><div class="kpi-v" style="color:var(--primary);" th:text="'$' + ${#numbers.formatDecimal(unbilledAmount,1,2)}">$0.00</div></div>
+    <div class="kpi"><div class="kpi-l">Agency Expenses</div><div class="kpi-v" style="color:var(--red);" th:text="'$' + ${#numbers.formatDecimal(totalExpenses,1,2)}">$0.00</div></div>
+    <div class="kpi"><div class="kpi-l">Net Profit</div><div class="kpi-v" th:text="'$' + ${#numbers.formatDecimal(netProfit,1,2)}">$0.00</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-h"><h3>Active Projects &amp; Budgets</h3></div>
+      <table>
+        <thead><tr><th>Project</th><th>Client</th><th>Rate / Budget</th><th>Deadline</th></tr></thead>
+        <tbody>
+          <tr th:each="p : ${projects}">
+            <td><strong th:text="${p.name}">Project</strong><br><span style="font-size:12px;color:var(--muted);" th:text="${p.description}">Desc</span></td>
+            <td th:text="${p.clientName}">Client</td>
+            <td><strong th:text="'$' + ${p.hourlyRate} + '/hr'">$120/hr</strong><br><span style="font-size:12px;color:var(--muted);" th:text="'Budget: $' + ${p.budget}">Budget</span></td>
+            <td><span class="badge b-ACTIVE" th:text="${p.deadline}">2026-12-30</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <form th:if="${user.role == 'ADMIN'}" method="post" action="/projects/add" class="fgrid">
+        <input name="name" placeholder="Project Name" required>
+        <select name="clientId" required>
+          <option th:each="c : ${clients}" th:value="${c.id}" th:text="${c.companyName}">Client</option>
+        </select>
+        <input type="number" name="budget" placeholder="Budget ($)" required>
+        <input type="number" name="hourlyRate" placeholder="Rate ($/hr)" required>
+        <input type="date" name="deadline" th:value="${today}" required>
+        <input name="description" placeholder="Scope summary" required>
+        <button class="btn btn-p" type="submit">+ Add Project</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
+        <h3>Invoices &amp; OpenPDF Generator</h3>
+        <form th:if="${user.role == 'ADMIN'}" method="post" action="/invoices/generate" style="display:flex;gap:6px;">
+          <select name="projectId" style="width:auto;">
+            <option th:each="p : ${projects}" th:value="${p.id}" th:text="'Bill: ' + ${p.name}">Project</option>
+          </select>
+          <button class="btn btn-p btn-sm" type="submit">Generate Invoice from Hours</button>
+        </form>
+      </div>
+      <table>
+        <thead><tr><th>Invoice #</th><th>Client</th><th>Total (incl. VAT)</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr th:each="i : ${invoices}">
+            <td><strong th:text="${i.invoiceNumber}">INV</strong><br><span style="font-size:11px;color:var(--muted);" th:text="'Due: ' + ${i.dueDate}">Due</span></td>
+            <td th:text="${i.clientName}">Client</td>
+            <td><strong th:text="'$' + ${#numbers.formatDecimal(i.totalAmount,1,2)}">$0.00</strong></td>
+            <td><span th:class="'badge b-' + ${i.status}" th:text="${i.status}">UNPAID</span></td>
+            <td style="display:flex;gap:5px;flex-wrap:wrap;">
+              <a th:href="@{'/invoices/' + ${i.id} + '/pdf'}" class="btn btn-b btn-sm">Download PDF</a>
+              <form th:if="${user.role == 'ADMIN' and i.status != 'PAID'}" method="post" th:action="@{'/invoices/' + ${i.id} + '/pay'}">
+                <button class="btn btn-g btn-sm" type="submit">Mark Paid</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div th:if="${user.role != 'CLIENT'}" class="grid2">
+    <div class="card">
+      <div class="card-h"><h3>Task Board &amp; Delivery Workflow</h3></div>
+      <table>
+        <thead><tr><th>Task</th><th>Project / Assignee</th><th>Priority</th><th>Status</th><th>Move</th></tr></thead>
+        <tbody>
+          <tr th:each="t : ${tasks}">
+            <td th:text="${t.title}">Task</td>
+            <td><span th:text="${t.projectName}">Proj</span><br><span style="font-size:11px;color:var(--muted);" th:text="${t.assignee}">Assignee</span></td>
+            <td><span th:class="'badge b-' + ${t.priority}" th:text="${t.priority}">HIGH</span></td>
+            <td><span th:class="'badge b-' + ${t.status}" th:text="${t.status}">TODO</span></td>
+            <td>
+              <form method="post" th:action="@{'/tasks/' + ${t.id} + '/status'}" style="display:flex;gap:4px;">
+                <select name="status" style="padding:4px;font-size:12px;">
+                  <option value="TODO" th:selected="${t.status == 'TODO'}">TODO</option>
+                  <option value="IN_PROGRESS" th:selected="${t.status == 'IN_PROGRESS'}">IN PROGRESS</option>
+                  <option value="DONE" th:selected="${t.status == 'DONE'}">DONE</option>
+                </select>
+                <button class="btn btn-d btn-sm" type="submit">Save</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <form method="post" action="/tasks/add" class="fgrid">
+        <select name="projectId" required>
+          <option th:each="p : ${projects}" th:value="${p.id}" th:text="${p.name}">Project</option>
+        </select>
+        <input name="title" placeholder="Task title" required>
+        <input name="assignee" placeholder="Assignee name" required>
+        <select name="priority"><option value="HIGH">HIGH</option><option value="MEDIUM">MEDIUM</option><option value="LOW">LOW</option></select>
+        <button class="btn btn-p" type="submit">+ Add Task</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>Billable Time Logs</h3></div>
+      <table>
+        <thead><tr><th>Member &amp; Project</th><th>Date</th><th>Hours</th><th>Value</th><th>Billed</th></tr></thead>
+        <tbody>
+          <tr th:each="l : ${logs}">
+            <td><strong th:text="${l.memberName}">Member</strong><br><span style="font-size:11px;color:var(--muted);" th:text="${l.projectName} + ' — ' + ${l.note}">Note</span></td>
+            <td th:text="${l.workDate}">2026-12-16</td>
+            <td th:text="${l.hours} + 'h'">4.0h</td>
+            <td><strong th:text="'$' + ${#numbers.formatDecimal(l.amount,1,2)}">$480</strong></td>
+            <td><span th:class="${l.billed ? 'badge b-PAID' : 'badge b-IN_PROGRESS'}" th:text="${l.billed ? 'BILLED' : 'UNBILLED'}">UNBILLED</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <form method="post" action="/timelogs/add" class="fgrid">
+        <select name="projectId" required>
+          <option th:each="p : ${projects}" th:value="${p.id}" th:text="${p.name}">Project</option>
+        </select>
+        <input type="date" name="workDate" th:value="${today}" required>
+        <input type="number" step="0.5" name="hours" placeholder="Hours (e.g. 3.5)" required>
+        <input name="note" placeholder="Work summary" required>
+        <button class="btn btn-p" type="submit">+ Log Hours</button>
+      </form>
+    </div>
+  </div>
+
+  <div th:if="${user.role == 'ADMIN'}" class="grid2">
+    <div class="card">
+      <div class="card-h"><h3>Client CRM Directory</h3></div>
+      <table>
+        <thead><tr><th>Company</th><th>Contact</th><th>Email / Phone</th><th>Industry</th></tr></thead>
+        <tbody>
+          <tr th:each="c : ${clients}">
+            <td><strong th:text="${c.companyName}">Company</strong></td>
+            <td th:text="${c.contactPerson}">Contact</td>
+            <td><span th:text="${c.email}">Email</span><br><span style="font-size:11px;color:var(--muted);" th:text="${c.phone}">Phone</span></td>
+            <td th:text="${c.industry}">Tech</td>
+          </tr>
+        </tbody>
+      </table>
+      <form method="post" action="/clients/add" class="fgrid">
+        <input name="companyName" placeholder="Company Name" required>
+        <input name="contactPerson" placeholder="Contact Person" required>
+        <input type="email" name="email" placeholder="Email" required>
+        <input name="phone" placeholder="Phone" required>
+        <input name="industry" placeholder="Industry" required>
+        <button class="btn btn-p" type="submit">+ Add Client</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>Agency Operating Expenses</h3></div>
+      <table>
+        <thead><tr><th>Expense</th><th>Category</th><th>Date</th><th>Amount</th></tr></thead>
+        <tbody>
+          <tr th:each="e : ${expenses}">
+            <td th:text="${e.title}">Expense</td>
+            <td th:text="${e.category}">Category</td>
+            <td th:text="${e.expenseDate}">Date</td>
+            <td><strong style="color:var(--red);" th:text="'$' + ${#numbers.formatDecimal(e.amount,1,2)}">$0.00</strong></td>
+          </tr>
+        </tbody>
+      </table>
+      <form method="post" action="/expenses/add" class="fgrid">
+        <input name="title" placeholder="Expense Title" required>
+        <input name="category" placeholder="Category (Cloud, Tools)" required>
+        <input type="number" step="0.01" name="amount" placeholder="Amount ($)" required>
+        <input type="date" name="expenseDate" th:value="${today}" required>
+        <button class="btn btn-p" type="submit">+ Log Expense</button>
+      </form>
+    </div>
+  </div>
+</div>
+</body>
+</html>

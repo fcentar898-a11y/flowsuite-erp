@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FlowSuite ERP — Sign In</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.box{background:#fff;border-radius:16px;padding:36px;width:100%;max-width:440px;box-shadow:0 20px 40px rgba(0,0,0,.25)}
+.logo{font-size:24px;font-weight:800;color:#0f172a;margin-bottom:6px}
+.logo span{color:#2563eb}
+.sub{color:#64748b;font-size:14px;margin-bottom:20px}
+.roles{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-bottom:18px}
+.roles p{font-size:12px;font-weight:700;color:#475569;margin-bottom:8px;text-transform:uppercase}
+.rbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rbtn{padding:8px 6px;border:1px solid #cbd5e1;background:#fff;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;color:#1e293b}
+.rbtn:hover{border-color:#2563eb;background:#eff6ff;color:#1d4ed8}
+.fg{margin-bottom:14px}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:5px;color:#1e293b}
+input{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}
+.btn{width:100%;padding:12px;background:#2563eb;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:15px;cursor:pointer}
+.btn:hover{background:#1d4ed8}
+.err{background:#fee2e2;color:#991b1b;padding:10px;border-radius:8px;font-size:13px;margin-bottom:14px}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="logo">FlowSuite <span>ERP</span></div>
+  <div class="sub">Enterprise Agency, Time Tracking &amp; Invoicing Platform</div>
+  <div th:if="${param.error}" class="err">Invalid username or password.</div>
+  <div class="roles">
+    <p>1-Click Demo Role Switcher:</p>
+    <div class="rbtns">
+      <button type="button" class="rbtn" onclick="fill('admin','admin123')">Admin Owner</button>
+      <button type="button" class="rbtn" onclick="fill('member','member123')">Team Member</button>
+      <button type="button" class="rbtn" onclick="fill('client','client123')">Client Portal</button>
+    </div>
+  </div>
+  <form method="post" action="/login">
+    <div class="fg"><label>Username</label><input id="u" name="username" value="admin" required></div>
+    <div class="fg"><label>Password</label><input id="p" type="password" name="password" value="admin123" required></div>
+    <button class="btn" type="submit">Sign In to Workspace &rarr;</button>
+  </form>
+</div>
+<script>function fill(u,p){document.getElementById('u').value=u;document.getElementById('p').value=p;}</script>
+</body>
+</html>
